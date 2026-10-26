@@ -1,0 +1,156 @@
+/* estilos.css — App de Comentarios
+   Módulo de interfaz (design.md §3). Presentación de formularios, listados,
+   respuestas anidadas y mensajes de error. */
+
+:root {
+    --borde: #d7dbe0;
+    --texto: #1c2024;
+    --gris: #6b7280;
+    --error: #b3261e;
+    --aviso: #8a5a00;
+    --acento: #1a5fb4;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 2rem 1rem;
+    background: #f6f7f9;
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin: 0 0 1.5rem;
+}
+
+h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.75rem;
+}
+
+h3 {
+    font-size: 0.95rem;
+    margin: 0 0 0.5rem;
+    color: var(--gris);
+}
+
+section {
+    margin-bottom: 2rem;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+label {
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+button {
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--acento);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+.error {
+    min-height: 1.2rem;
+    margin: 0;
+    color: var(--error);
+    font-size: 0.9rem;
+}
+
+.aviso {
+    color: var(--aviso);
+    font-size: 0.85rem;
+}
+
+.vacio {
+    color: var(--gris);
+    font-style: italic;
+}
+
+.comentario {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.cabecera .autor {
+    font-weight: 600;
+    color: var(--texto);
+}
+
+.contenido {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.respuestas {
+    margin: 1rem 0 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--borde);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.respuesta {
+    background: #fbfbfc;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 0.75rem;
+}
+
+.form-respuesta {
+    margin-top: 1rem;
+    background: #f9fafb;
+}

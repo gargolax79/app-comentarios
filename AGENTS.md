@@ -1,0 +1,31 @@
+# AGENTS.md — App de Comentarios
+
+## Propósito
+
+App de Comentarios: sistema cliente-servidor simple donde lectores publican comentarios sobre un artículo, los responden, los reportan y un moderador retira el contenido que vulnera las normas. La v1 no tiene autenticación.
+
+La fuente de verdad es la spec, no este archivo. Antes de proponer o modificar nada, leé `specs/001-publicar-comentarios/requirements.md` (el QUÉ) y `specs/001-publicar-comentarios/design.md` (el CÓMO). Si un punto no está en esos documentos, preguntá en vez de decidirlo.
+
+## Reglas que no se negocian
+
+- Toda validación de negocio (contenido, autor, motivo) se ejecuta en el backend antes de persistir; nunca confíes en el frontend como única barrera. (origen: RN-001, RN-002, RN-003, RN-011 + D-01)
+- Creá cada comentario, respuesta y reporte como una operación atómica: o se guardan todos los campos validados o no se guarda nada. (origen: D-02 + F-COM-001 · CA-1/CA-2)
+- Calculá el orden del listado en cada consulta: comentarios del más nuevo al más viejo con desempate por id mayor; respuestas de la más antigua a la más nueva. (origen: RN-007 + D-03)
+- El borrado de moderación es lógico: el comentario y sus respuestas dejan de ser visibles, pero el registro y sus reportes se conservan. Nunca borres físicamente. (origen: RN-009 + D-04)
+- Respetá los topes de la v1: máximo 20 comentarios y 10 respuestas visibles por pantalla, con aviso de cuántos quedan fuera — no implementes paginación. (origen: CA-4 · F-COM-002, CA-3 · F-RES-002)
+
+## Convenciones
+
+- Usá exactamente los nombres de campo de las entidades del requirements.md (id, autor, contenido, fechaCreacion, comentarioPadre…); no inventes sinónimos ni abreviaturas. (origen: requirements.md §3)
+- Mantené separados los módulos de comentarios, respuestas, reportes/moderación y consulta/orden, con las responsabilidades del design.md. (origen: design.md §3)
+- Escribí los mensajes de error textualmente como los definen los criterios de aceptación. (origen: CA-2 · F-COM-001, F-RES-001)
+
+## Qué no hacer
+
+- No agregues funcionalidad sin requisito: likes, edición o borrado por el autor, respuestas anidadas, imágenes, gestión de artículos y notificaciones están fuera de alcance de la v1. (origen: requirements.md §6)
+- No implementes autenticación, sesiones ni roles: el autor es un nombre visible de texto libre y el rol moderador queda declarado, sin verificar. (origen: RN-005, RN-006, RN-008)
+
+## Cómo verificar
+
+- Antes de dar una tarea por terminada, contrastá el resultado contra los criterios Given/When/Then aplicables del requirements.md; si un caso no tiene criterio, señalalo en lugar de asumir que está cubierto. (origen: requirements.md · Anexo — Checklist SDD de 8 puntos)
+- Si una decisión no puede señalar un ID de la spec (RN-xx, F-xxx-00x, D-xx), no la tomes: anotala como pendiente. (origen: requirements.md §7, design.md §5)

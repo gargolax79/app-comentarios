@@ -1,0 +1,28 @@
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Registros
+*.log
+logs/
+
+# Entorno local y secretos (las credenciales van por variables de entorno)
+.env
+.env.*
+!.env.example
+
+# Dependencias y caché (por si se agrega Composer o PHPUnit)
+vendor/
+.phpunit.result.cache
+.phpunit.cache/
+*.cache
+
+# Respaldos y volcados de base (sql/schema.sql SÍ se versiona)
+*.dump
+*.sql.gz
+*.sql.bak
