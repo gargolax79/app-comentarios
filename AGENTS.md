@@ -25,6 +25,15 @@ La fuente de verdad es la spec, no este archivo. Antes de proponer o modificar n
 - No agregues funcionalidad sin requisito: likes, edición o borrado por el autor, respuestas anidadas, imágenes, gestión de artículos y notificaciones están fuera de alcance de la v1. (origen: requirements.md §6)
 - No implementes autenticación, sesiones ni roles: el autor es un nombre visible de texto libre y el rol moderador queda declarado, sin verificar. (origen: RN-005, RN-006, RN-008)
 
+## Datos y MCP (Semana 7)
+
+- El acceso del agente a MySQL es por el servidor MCP `mysql-app-comentarios` (transporte stdio, `mysql-mcp-server`), registrado en `opencode.json` en la raíz del proyecto, fuera de este repositorio y no versionado.
+- La conexión usa el usuario `mcp_lector`, con `SELECT` únicamente sobre `app_comentarios.*`: sin INSERT, UPDATE, DELETE, DDL ni acceso a otras bases.
+- Las credenciales viven en la configuración del Host (modo 600), nunca en este repositorio, en el chat ni en la documentación.
+- El servidor MCP es de solo lectura: cualquier escritura sobre datos reales requiere aprobación humana y no se hace por esta vía.
+- Alcance acotado a las tablas `comentarios`, `respuestas` y `reportes` de `app_comentarios`; nunca datos de producción ni de personas reales.
+  (origen: `docs/semana_7/semana7_actividad.md` y `docs/semana_7/semana7_material_lectura_protocolo_MCP.md` §9)
+
 ## Cómo verificar
 
 - Antes de dar una tarea por terminada, contrastá el resultado contra los criterios Given/When/Then aplicables del requirements.md; si un caso no tiene criterio, señalalo en lugar de asumir que está cubierto. (origen: requirements.md · Anexo — Checklist SDD de 8 puntos)
