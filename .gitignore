@@ -26,3 +26,6 @@ vendor/
 *.dump
 *.sql.gz
 *.sql.bak
+
+# Documentación y materiales del curso (no se versionan)
+docs/
