@@ -12,13 +12,24 @@ La fuente de verdad es la spec, no este archivo. Antes de proponer o modificar n
 - Creá cada comentario, respuesta y reporte como una operación atómica: o se guardan todos los campos validados o no se guarda nada. (origen: D-02 + F-COM-001 · CA-1/CA-2)
 - Calculá el orden del listado en cada consulta: comentarios del más nuevo al más viejo con desempate por id mayor; respuestas de la más antigua a la más nueva. (origen: RN-007 + D-03)
 - El borrado de moderación es lógico: el comentario y sus respuestas dejan de ser visibles, pero el registro y sus reportes se conservan. Nunca borres físicamente. (origen: RN-009 + D-04)
-- Respetá los topes de la v1: máximo 20 comentarios y 10 respuestas visibles por pantalla, con aviso de cuántos quedan fuera — no implementes paginación. (origen: CA-4 · F-COM-002, CA-3 · F-RES-002)
+- Respetá los topes de la v1: máximo 20 comentarios y 10 respuestas visibles por pantalla, sin paginación. (origen: CA-4 · F-COM-002, CA-3 · F-RES-002)
 
 ## Convenciones
 
 - Usá exactamente los nombres de campo de las entidades del requirements.md (id, autor, contenido, fechaCreacion, comentarioPadre…); no inventes sinónimos ni abreviaturas. (origen: requirements.md §3)
 - Mantené separados los módulos de comentarios, respuestas, reportes/moderación y consulta/orden, con las responsabilidades del design.md. (origen: design.md §3)
 - Escribí los mensajes de error textualmente como los definen los criterios de aceptación. (origen: CA-2 · F-COM-001, F-RES-001)
+
+## Skills del proyecto
+
+Los procedimientos que solo aplican a una tarea viven en `.opencode/skills/`; este archivo conserva el contexto que vale para toda sesión. La spec sigue siendo la fuente de verdad y cada skill la cita por ID.
+
+| Skill | Se activa cuando | Estado |
+|---|---|---|
+| `consulta-listado` | Se toca el listado: orden, filtro de borrados, topes 20/10 y avisos | Implementado |
+| `validacion-datos` | Se escribe código que crea, lee o actualiza comentarios, respuestas o reportes | Previsto |
+| `moderacion-comentarios` | Se implementa o revisa el borrado lógico, los reportes o el tope de 5 | Previsto |
+| `acceso-datos-mcp` | Se consulta el esquema o los datos por MCP | Previsto |
 
 ## Qué no hacer
 
