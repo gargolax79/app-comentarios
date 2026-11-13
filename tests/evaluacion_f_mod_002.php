@@ -449,12 +449,96 @@ evaluar('C6', 'el borrado server-side muestra el aviso de confirmación y el com
 // C7 · El lector no encuentra la acción de borrar ni el enlace al moderador
 //      (CA-2)
 // ---------------------------------------------------------------------------
+// CA-2 prohíbe una acción de borrar, no la presencia del campo comentarioId: el
+// formulario de reporte de F-MOD-001 lo usa legítimamente para api/reportes.php. Por eso
+// la comprobación mira el destino y la etiqueta de cada control, no el nombre del campo.
+/**
+ * Devuelve las violaciones de F-MOD-002 CA-2 en el HTML de un listado del lector.
+ *
+ * Es una función pura para poder correrla también contra HTML sintético como control
+ * negativo del propio chequeo: debe rechazar un formulario de borrado, un envío a los
+ * endpoints de moderación y un enlace a la página del moderador, y debe aceptar el
+ * formulario de reporte de F-MOD-001 aunque envíe comentarioId.
+ *
+ * @return string[]
+ */
+function violacionesDeBorradoEnLector(string $html): array
+{
+    $dom = documento($html);
+    $violaciones = [];
+
+    if (stripos($html, 'moderacion.php') !== false) {
+        $violaciones[] = 'el listado del lector referencia la página o el endpoint de moderación';
+    }
+
+    if ($dom->query("//form[@data-form='borrar']")->length > 0) {
+        $violaciones[] = 'el listado del lector ofrece un formulario de borrado';
+    }
+
+    // Ningún formulario del lector puede enviar a la moderación, ni por action ni por
+    // data-endpoint (así también se detecta un borrado por JavaScript).
+    foreach ($dom->query('//form') as $formulario) {
+        $destino = strtolower($formulario->getAttribute('action') . ' ' . $formulario->getAttribute('data-endpoint'));
+        if (str_contains($destino, 'moderacion')) {
+            $violaciones[] = 'un formulario del listado del lector envía a la moderación';
+        }
+    }
+
+    // Ningún control del lector puede ofrecer la acción de borrar. Se mira la etiqueta de
+    // los controles y no el texto libre: el contenido de un comentario puede decir "borrar".
+    foreach ($dom->query('//button|//input[@type="submit"]|//input[@type="button"]') as $control) {
+        $etiqueta = strtolower($control instanceof DOMElement && strtolower($control->tagName) === 'input'
+            ? $control->getAttribute('value')
+            : $control->textContent);
+        if (preg_match('/\bborrar\b/u', $etiqueta) === 1) {
+            $violaciones[] = 'el listado del lector muestra la acción de borrar';
+        }
+    }
+
+    // Si aparece comentarioId, su único destino legítimo es el formulario de reporte.
+    foreach ($dom->query("//*[@name='comentarioId']") as $campo) {
+        $formulario = $campo->parentNode;
+        while ($formulario instanceof DOMNode && !($formulario instanceof DOMElement && strtolower($formulario->tagName) === 'form')) {
+            $formulario = $formulario->parentNode;
+        }
+        if (!$formulario instanceof DOMElement) {
+            $violaciones[] = 'el listado del lector envía un comentarioId fuera de un formulario';
+            continue;
+        }
+        $destino = strtolower($formulario->getAttribute('data-endpoint') . ' ' . $formulario->getAttribute('action'));
+        if (!str_contains($destino, 'api/reportes.php')) {
+            $violaciones[] = 'el listado del lector envía comentarioId a un destino que no es api/reportes.php';
+        }
+    }
+
+    return $violaciones;
+}
+
 $htmlLector = pagina('/');
-afirmar(stripos($htmlLector, 'moderacion.php') === false, 'index.php enlaza la página del moderador');
-$domLector = documento($htmlLector);
-afirmar($domLector->query("//form[@data-form='borrar']")->length === 0, 'el listado del lector ofrece un formulario de borrado');
-afirmar($domLector->query("//*[@name='comentarioId']")->length === 0, 'el listado del lector envía un id para borrar');
-afirmar(stripos($htmlLector, 'Borrar comentario') === false, 'el listado del lector muestra la acción de borrar');
+foreach (violacionesDeBorradoEnLector($htmlLector) as $violacion) {
+    afirmar(false, $violacion);
+}
+
+// Control negativo del chequeo: el formulario de reporte de F-MOD-001 con comentarioId no
+// es una violación, y las variantes de borrado sí lo son. Si mañana alguien agrega el
+// botón de borrar o el enlace al moderador en index.php, C7 vuelve a fallar.
+$reporteValido = '<main><article><form class="formulario form-reporte" data-form="reporte"'
+    . ' data-endpoint="api/reportes.php" method="post">'
+    . '<input type="hidden" name="comentarioId" value="7">'
+    . '<textarea name="motivo"></textarea>'
+    . '<button type="submit">Reportar comentario</button></form></article></main>';
+afirmar(violacionesDeBorradoEnLector($reporteValido) === [], 'C7 da un falso positivo con el formulario de reporte de F-MOD-001');
+
+$conBotonBorrar = $reporteValido . '<form data-form="borrar" data-endpoint="api/moderacion.php" method="post">'
+    . '<input type="hidden" name="comentarioId" value="7"><button type="submit">Borrar comentario</button></form>';
+afirmar(violacionesDeBorradoEnLector($conBotonBorrar) !== [], 'C7 no detecta un formulario de borrado agregado al listado del lector');
+
+$conEnlaceModerador = $reporteValido . '<p><a href="moderacion.php">Moderar comentarios</a></p>';
+afirmar(violacionesDeBorradoEnLector($conEnlaceModerador) !== [], 'C7 no detecta un enlace a la página del moderador');
+
+$conComentarioIdAjeno = '<form data-form="otro" action="api/moderacion.php" method="post">'
+    . '<input type="hidden" name="comentarioId" value="7"></form>';
+afirmar(violacionesDeBorradoEnLector($conComentarioIdAjeno) !== [], 'C7 no detecta un comentarioId enviado fuera del formulario de reporte');
 evaluar('C7', 'la página del moderador no está enlazada desde index.php y el lector no ve ninguna acción de borrar');
 
 // ---------------------------------------------------------------------------
