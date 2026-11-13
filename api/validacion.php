@@ -37,6 +37,19 @@ const MENSAJE_RESPUESTA_VACIA = 'La respuesta no puede estar vacía';
 // PENDIENTE de confirmación.
 const MENSAJE_COMENTARIO_NO_DISPONIBLE = 'El comentario ya no está disponible';
 
+// F-MOD-001 CA-2: "se informa que el motivo es obligatorio". Texto INFERIDO.
+// PENDIENTE de confirmación.
+const MENSAJE_MOTIVO_OBLIGATORIO = 'El motivo es obligatorio';
+
+// requirements.md §3 (Reporte: motivo de 3 a 300 caracteres): el criterio CA-2 solo
+// cubre el motivo ausente; el tope superior se infiere de la entidad. Texto INFERIDO.
+// PENDIENTE de confirmación.
+const MENSAJE_MOTIVO_LARGO = 'El motivo no puede superar los 300 caracteres';
+
+// F-MOD-001 CA-3: "se informa que el comentario ya alcanzó el máximo de reportes".
+// Texto INFERIDO. PENDIENTE de confirmación.
+const MENSAJE_TOPE_REPORTES = 'El comentario ya alcanzó el máximo de reportes';
+
 /**
  * Valida el nombre visible del autor (RN-011, RN-006).
  * Devuelve el mensaje de error o null si el dato es válido.
@@ -82,6 +95,24 @@ function validarRespuesta(mixed $contenido): ?string
     }
     if (mb_strlen($contenido) < 3 || trim($contenido) === '') {
         return MENSAJE_RESPUESTA_VACIA;
+    }
+    return null;
+}
+
+/**
+ * Valida el motivo de un reporte (requirements.md §3 Reporte: 3 a 300 caracteres).
+ * F-MOD-001 CA-2: menos de 3, vacío o solo espacios se trata como motivo ausente.
+ */
+function validarMotivo(mixed $motivo): ?string
+{
+    if (!is_string($motivo)) {
+        return MENSAJE_MOTIVO_OBLIGATORIO;
+    }
+    if (mb_strlen($motivo) > 300) {
+        return MENSAJE_MOTIVO_LARGO;
+    }
+    if (mb_strlen($motivo) < 3 || trim($motivo) === '') {
+        return MENSAJE_MOTIVO_OBLIGATORIO;
     }
     return null;
 }

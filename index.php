@@ -3,7 +3,7 @@
 // Módulo de interfaz (design.md §3): presenta los formularios, los listados y los
 // mensajes de error definidos en los criterios de aceptación, incluidos los estados vacíos.
 //
-// Requisitos que sirve: F-COM-001, F-COM-002, F-RES-001, F-RES-002.
+// Requisitos que sirve: F-COM-001, F-COM-002, F-RES-001, F-RES-002, F-MOD-001.
 //
 // El listado se arma en el servidor con el módulo de consulta y orden (api/consulta.php),
 // de modo que el orden RN-007, el filtro de borrados y los topes con su aviso se aplican
@@ -128,6 +128,19 @@ try {
                             <textarea id="respuesta-contenido-<?= (int) $comentario['id'] ?>" name="contenido" rows="3"></textarea>
 
                             <button type="submit">Responder</button>
+                            <p class="error" data-error role="alert"></p>
+                        </form>
+
+                        <!-- F-MOD-001 · acción de reportar (solo sobre comentarios: RN-010) -->
+                        <form class="formulario form-reporte" data-form="reporte"
+                              data-endpoint="api/reportes.php" method="post">
+                            <input type="hidden" name="comentarioId" value="<?= (int) $comentario['id'] ?>">
+                            <h3>Reportar</h3>
+
+                            <label for="reporte-motivo-<?= (int) $comentario['id'] ?>">Motivo del reporte</label>
+                            <textarea id="reporte-motivo-<?= (int) $comentario['id'] ?>" name="motivo" rows="2"></textarea>
+
+                            <button type="submit">Reportar</button>
                             <p class="error" data-error role="alert"></p>
                         </form>
                     </article>
