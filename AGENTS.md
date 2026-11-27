@@ -45,6 +45,20 @@ Los procedimientos que solo aplican a una tarea viven en `.opencode/skills/`; es
 - Alcance acotado a las tablas `comentarios`, `respuestas` y `reportes` de `app_comentarios`; nunca datos de producción ni de personas reales.
   (origen: `docs/semana_7/semana7_actividad.md` y `docs/semana_7/semana7_material_lectura_protocolo_MCP.md` §9)
 
+## Memoria (Engram) — Semana 10
+
+Protocolo de memoria del proyecto `app-comentarios` (Engram por MCP, origen: `docs/semana_10/`):
+
+- **AL INICIAR** una sesión: buscar memorias del proyecto relacionadas con la tarea antes de proponer nada.
+- **AL DECIDIR** algo de diseño: guardar tipo "decision" con qué, por qué y dónde.
+- **AL RESOLVER** un bug: guardar tipo "bugfix" con causa raíz y cómo se detectó.
+- **AL TERMINAR** una sesión: guardar un resumen (hecho, pendiente, próximos pasos).
+- **NUNCA** guardar secretos, credenciales ni datos personales.
+- Si una memoria contradice la spec, **gana la spec**: avisar y proponer corregir la memoria.
+- Al verificar con la base, usar solo fixtures sintéticos marcados y limpiarlos; nunca datos reales.
+
+La memoria es táctica y revisable; la spec es contractual y versionada. Si hay conflicto, la spec tiene la última palabra.
+
 ## Cómo verificar
 
 - Antes de dar una tarea por terminada, contrastá el resultado contra los criterios Given/When/Then aplicables del requirements.md; si un caso no tiene criterio, señalalo en lugar de asumir que está cubierto. (origen: requirements.md · Anexo — Checklist SDD de 8 puntos)
