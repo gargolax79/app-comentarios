@@ -63,3 +63,26 @@ Regla que queda de esto: antes de abrir un ciclo, correr el evaluador como **con
 ## Reproducibilidad
 
 Correrlo dos veces seguidas: la segunda corrida debe dar el mismo resultado y la base debe quedar sin fixtures. La versión actual da 8/8 y deja 0 comentarios y 0 respuestas de prueba.
+
+## Evaluador `seguridad.php` (Semana 11)
+
+Verifica los requisitos de seguridad del anexo `REQ-S` de `requirements.md`:
+
+| Chequeo | Requisito | Qué comprueba |
+|---|---|---|
+| C1 | REQ-S01 | Una carga de inyección SQL (`' OR '1'='1`) se guarda como texto literal y el esquema sigue intacto |
+| C2 | REQ-S02 | Un comentario con `<script>` se muestra escapado en el HTML, no como etiqueta |
+| C3 | REQ-S03 | No hay credenciales en el código y `config/database.php` lee `DB_PASS` del entorno |
+
+Cómo se corre (igual que los demás evaluadores, con la app servida y la base configurada):
+
+```bash
+podman exec lamp_web_1 php /var/www/html/app-comentarios/tests/seguridad.php
+```
+
+En CI lo ejecuta `scripts/tests-ci.sh`, que levanta `php -S` y corre todos los evaluadores
+contra `app_comentarios_test`.
+
+Crea dos comentarios con una marca única (`EVAL-SEG-*`) y los borra físicamente al final:
+es limpieza de laboratorio, no el borrado lógico de la moderación (D-04).
+
