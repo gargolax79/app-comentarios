@@ -59,6 +59,26 @@ Protocolo de memoria del proyecto `app-comentarios` (Engram por MCP, origen: `do
 
 La memoria es táctica y revisable; la spec es contractual y versionada. Si hay conflicto, la spec tiene la última palabra.
 
+## Reglas de seguridad (Semana 11)
+
+La verificación de estas reglas vive en `.github/workflows/ci.yml`, fuera del alcance del
+agente. Las reglas orientan; el pipeline es el que verifica.
+
+- Todas las consultas usan PDO preparado; nunca se concatena texto del usuario en SQL. (REQ-S01)
+- Todo texto del usuario se escapa al mostrarse en HTML (`e()` con `htmlspecialchars`). (REQ-S02)
+- Nunca se escriben claves, tokens ni contraseñas en el código; se leen de variables de
+  entorno. (REQ-S03)
+- No se agrega una dependencia nueva sin avisar antes, con nombre exacto y motivo, y sin
+  verificar que exista y sea la esperada.
+- No se registra en logs el texto completo que escribe el usuario.
+- No se ejecutan comandos destructivos (DROP, DELETE sin WHERE, borrado de archivos) sin
+  confirmación explícita.
+- No se modifican `.github/workflows/` ni `scripts/` sin pedirlo; están protegidos por
+  CODEOWNERS.
+- Cada `REQ-Sxx` nuevo debe tener al menos un test que lo cite; el gate de cobertura lo exige.
+- No se implementa autenticación (RN-008). La moderación no se expone en producción mientras
+  la verificación del rol siga diferida (D-04).
+
 ## Cómo verificar
 
 - Antes de dar una tarea por terminada, contrastá el resultado contra los criterios Given/When/Then aplicables del requirements.md; si un caso no tiene criterio, señalalo en lugar de asumir que está cubierto. (origen: requirements.md · Anexo — Checklist SDD de 8 puntos)

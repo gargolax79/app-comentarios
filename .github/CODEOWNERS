@@ -1,0 +1,8 @@
+# CODEOWNERS — App de Comentarios (Semana 11)
+# Los cambios en el pipeline, los scripts de verificación y la spec requieren revisión
+# del dueño. Para que se exija, la rama main debe tener activada la regla
+# "Require review from Code Owners" (Settings → Branches).
+
+/.github/workflows/  @gargolax79
+/scripts/            @gargolax79
+/specs/              @gargolax79

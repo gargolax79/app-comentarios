@@ -338,6 +338,22 @@ Anotar acá, **sin resolverlas**, las preguntas que son de arquitectura y no de 
 
 ---
 
+## Anexo — Requisitos de seguridad (REQ-S)
+
+Identificadores verificables para restricciones de seguridad que ya están vigentes en la spec
+y en la implementación (Semana 11). No agregan funcionalidad ni amplían el alcance: solo
+permiten citarlos en tests y en los gates del pipeline.
+
+| ID | Requisito | Origen | Verificación |
+|---|---|---|---|
+| REQ-S01 | Toda consulta a la base usa parámetros; ningún valor del usuario se concatena en SQL. | RN-001, RN-002, D-01; `api/AGENTS.md` | `tests/seguridad.php` · C1 + CodeQL |
+| REQ-S02 | Todo texto del usuario se escapa al mostrarse en HTML. | Salida del listado (`index.php`) y de moderación (`moderacion.php`), ya implementada con `e()`; no amplía alcance | `tests/seguridad.php` · C2 + CodeQL |
+| REQ-S03 | El repositorio no contiene credenciales; las claves se leen de variables de entorno. | `config/database.php`; AGENTS.md §Datos y MCP | `tests/seguridad.php` · C3 + Gitleaks |
+
+Fuera de este anexo: un requisito de control de acceso del tipo "borrar un comentario ajeno
+responde 403" no aplica a la v1, porque RN-008 excluye la autenticación y D-04 difiere la
+verificación del rol moderador. Se resuelve en una etapa posterior, no en el pipeline.
+
 ## Anexo — Checklist SDD de 8 puntos (verificación de esta spec)
 
 - [x] 1. Cada feature tiene un ID único (F-XXX-000).
