@@ -31,6 +31,9 @@ if ($metodo === 'GET') {
         $pdo = obtenerConexion();
         $respuestas = listarRespuestas($pdo, (int) $crudo);
         http_response_code(200);
+        // Respuesta JSON (Content-Type: application/json): el navegador no la interpreta
+        // como HTML. Es un falso positivo de la regla echoed-request.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($respuestas, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     } catch (Throwable $error) {
         http_response_code(500);

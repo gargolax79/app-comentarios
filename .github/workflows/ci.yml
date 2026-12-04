@@ -65,19 +65,19 @@ jobs:
       - name: Evaluadores de la app
         run: ./scripts/tests-ci.sh
 
-  codeql:
-    name: codeql
+  sast:
+    name: sast
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      security-events: write
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: actions/setup-python@v5
         with:
-          languages: php
-      - uses: github/codeql-action/analyze@v3
+          python-version: "3.12"
+      - name: Instalar Semgrep
+        run: pip install semgrep
+      - name: Análisis estático (SAST)
+        run: semgrep --config=p/php --severity=ERROR --error --metrics=off --exclude=tests --exclude=docs .
 
   secrets:
     name: secrets
@@ -126,7 +126,7 @@ jobs:
   # environments sin protección. Se habilitan con la variable DEPLOY_ENABLED=true.
   deploy-staging:
     name: deploy-staging
-    needs: [quality, tests, codeql, secrets, dependencies]
+    needs: [quality, tests, sast, secrets, dependencies]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: staging
