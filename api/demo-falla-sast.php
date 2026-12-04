@@ -1,9 +1,10 @@
 <?php
 // ARCHIVO DE LABORATORIO (Semana 11) — falla controlada para demostrar el SAST.
-// NO MERGEAR: imprime entrada del usuario sin escapar a propósito (XSS).
-// La corrección se hace en el mismo PR para ver el gate pasar de rojo a verde.
+// La versión vulnerable imprimía la entrada sin escapar. Esta es la corrección:
+// la salida se escapa antes de mostrarse (REQ-S02).
+// NO MERGEAR: es una demostración, no una feature de la app.
 
 declare(strict_types=1);
 
 $texto = $_GET['texto'] ?? '';
-echo $texto;
+echo htmlspecialchars($texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
